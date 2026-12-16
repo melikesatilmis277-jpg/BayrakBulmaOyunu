@@ -1,0 +1,807 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:BayrakBulmaOyunu.Models"
+             x:Class="BayrakBulmaOyunu.MainPage"
+             Title="Bayrak Bulma Turnuva"
+             BackgroundColor="#4F46E5">
+
+    <!-- Kök Grid: Canlı oyun arka plan gradyanı + Kupa Ekranı katmanı -->
+    <Grid>
+        <Grid.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#06B6D4" Offset="0.0" />
+                <GradientStop Color="#4F46E5" Offset="0.52" />
+                <GradientStop Color="#9333EA" Offset="1.0" />
+            </LinearGradientBrush>
+        </Grid.Background>
+
+        <ScrollView>
+            <VerticalStackLayout Padding="18" Spacing="13" MaximumWidthRequest="660">
+
+                <!-- ÜST OYUN HUD ÇUBUĞU: CANLI GRADIENT BAŞLIK, SES, SAYAÇ, SERİ VE SÜRE BARI -->
+                <Border Stroke="#FEF08A"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 24"
+                        Padding="15">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FF5E62" Offset="0.0" />
+                            <GradientStop Color="#FF9966" Offset="0.55" />
+                            <GradientStop Color="#F59E0B" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Offset="0,6" Radius="14" Opacity="0.35">
+                            <Shadow.Brush>
+                                <SolidColorBrush Color="#1E1B4B" />
+                            </Shadow.Brush>
+                        </Shadow>
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                            <VerticalStackLayout Spacing="2">
+                                <Label Text="🚩 BAYRAK BULMA OYUNU"
+                                       FontSize="22"
+                                       FontAttributes="Bold"
+                                       TextColor="#FFFFFF" />
+                                <Label x:Name="lblAltBaslik"
+                                       Text="Kolay • 4 Kutu • 20 sn • Klasik Mod"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#FEF9C3" />
+                            </VerticalStackLayout>
+
+                            <Button x:Name="btnSes"
+                                    Grid.Column="1"
+                                    Text="🔊"
+                                    Clicked="BtnSes_Clicked"
+                                    WidthRequest="44"
+                                    HeightRequest="40"
+                                    CornerRadius="14"
+                                    Padding="0"
+                                    FontSize="18"
+                                    BackgroundColor="#FFFFFF"
+                                    TextColor="#EA580C"
+                                    BorderColor="#FEF08A"
+                                    BorderWidth="2"
+                                    VerticalOptions="Center"
+                                    ToolTipProperties.Text="Sesli Okumayı Aç / Kapat" />
+
+                            <Border x:Name="brdSure"
+                                    Grid.Column="2"
+                                    BackgroundColor="#FFFFFF"
+                                    Stroke="#38BDF8"
+                                    StrokeThickness="2.5"
+                                    StrokeShape="RoundRectangle 14"
+                                    Padding="10,6"
+                                    VerticalOptions="Center">
+                                <Label x:Name="lblSure"
+                                       Text="⏱️ 20 sn"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="#0284C7" />
+                            </Border>
+
+                            <Border x:Name="brdSeri"
+                                    Grid.Column="3"
+                                    BackgroundColor="#FEF08A"
+                                    Stroke="#FFFFFF"
+                                    StrokeThickness="2.5"
+                                    StrokeShape="RoundRectangle 14"
+                                    Padding="10,6"
+                                    VerticalOptions="Center">
+                                <Label x:Name="lblSeri"
+                                       Text="🔥 Seri: 0"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="#B45309" />
+                            </Border>
+                        </Grid>
+
+                        <!-- CANLI GERİ SAYIM ÇUBUĞU -->
+                        <Border BackgroundColor="#7C2D12"
+                                Stroke="#FEF08A"
+                                StrokeThickness="1.5"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="3">
+                            <ProgressBar x:Name="pbSure"
+                                         Progress="1.0"
+                                         ProgressColor="#4ADE80"
+                                         BackgroundColor="#431407"
+                                         HeightRequest="10" />
+                        </Border>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- OYUN MODU VE ZORLUK SEVİYESİ SEÇİM PANELİ -->
+                <Border BackgroundColor="#FFFFFF"
+                        Stroke="#C4B5FD"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 22"
+                        Padding="14">
+                    <Border.Shadow>
+                        <Shadow Offset="0,5" Radius="12" Opacity="0.28">
+                            <Shadow.Brush>
+                                <SolidColorBrush Color="#1E1B4B" />
+                            </Shadow.Brush>
+                        </Shadow>
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="10">
+                        <!-- Oyun Modu Seçici -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button x:Name="btnModKlasik"
+                                    Grid.Column="0"
+                                    Text="🎮 Klasik Mod"
+                                    Clicked="BtnModKlasik_Clicked"
+                                    HeightRequest="44"
+                                    CornerRadius="14"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="#4F46E5"
+                                    BorderColor="#312E81"
+                                    BorderWidth="2.5"
+                                    TextColor="#FFFFFF" />
+
+                            <Button x:Name="btnModDuello"
+                                    Grid.Column="1"
+                                    Text="⚔️ 2 Kişilik Düello"
+                                    Clicked="BtnModDuello_Clicked"
+                                    HeightRequest="44"
+                                    CornerRadius="14"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="#F1F5F9"
+                                    BorderColor="#CBD5E1"
+                                    BorderWidth="2"
+                                    TextColor="#475569" />
+                        </Grid>
+
+                        <!-- Zorluk Seviyeleri (Kolay / Zor) -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Button x:Name="btnZorlukKolay"
+                                    Grid.Column="0"
+                                    Text="😊 Kolay (4 Kutu • 20 sn)"
+                                    CommandParameter="Kolay"
+                                    Clicked="BtnZorluk_Clicked"
+                                    HeightRequest="42"
+                                    CornerRadius="12"
+                                    Padding="6,4"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="#10B981"
+                                    BorderColor="#047857"
+                                    BorderWidth="2.5"
+                                    TextColor="#FFFFFF" />
+
+                            <Button x:Name="btnZorlukZor"
+                                    Grid.Column="1"
+                                    Text="💀 Zor (6 Kutu • 15 sn)"
+                                    CommandParameter="Zor"
+                                    Clicked="BtnZorluk_Clicked"
+                                    HeightRequest="42"
+                                    CornerRadius="12"
+                                    Padding="6,4"
+                                    FontSize="13"
+                                    FontAttributes="Bold"
+                                    BackgroundColor="#F1F5F9"
+                                    BorderColor="#CBD5E1"
+                                    BorderWidth="2"
+                                    TextColor="#475569" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- CANLI 2 KİŞİLİK DÜELLO SKOR TABELASI (Düello başladığında görünür) -->
+                <Border x:Name="pnlDuelloSkor"
+                        IsVisible="False"
+                        BackgroundColor="#1E1B4B"
+                        Stroke="#FACC15"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 22"
+                        Padding="14">
+                    <Border.Shadow>
+                        <Shadow Offset="0,6" Radius="14" Opacity="0.38">
+                            <Shadow.Brush>
+                                <SolidColorBrush Color="#0F172A" />
+                            </Shadow.Brush>
+                        </Shadow>
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="10" VerticalOptions="Center">
+                            <!-- 1. Oyuncu Kartı -->
+                            <Border x:Name="brdDuelloO1"
+                                    Grid.Column="0"
+                                    BackgroundColor="#0EA5E9"
+                                    Stroke="#FEF08A"
+                                    StrokeThickness="3"
+                                    StrokeShape="RoundRectangle 16"
+                                    Padding="10,8">
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                    <Label x:Name="lblDuelloO1Ad"
+                                           Text="🔵 Oyuncu 1"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#FFFFFF"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label x:Name="lblDuelloO1Puan"
+                                           Text="0 p"
+                                           FontSize="20"
+                                           FontAttributes="Bold"
+                                           TextColor="#FEF08A"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label x:Name="lblDuelloO1Durum"
+                                           Text="🎯 SIRA SENDE"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="#E0F2FE"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <!-- Orta Tur Bilgisi -->
+                            <VerticalStackLayout Grid.Column="1" Spacing="4" VerticalOptions="Center" HorizontalOptions="Center">
+                                <Label Text="⚔️"
+                                       FontSize="22"
+                                       HorizontalTextAlignment="Center" />
+                                <Border BackgroundColor="#FEF08A"
+                                        Stroke="#F59E0B"
+                                        StrokeThickness="2"
+                                        StrokeShape="RoundRectangle 10"
+                                        Padding="8,4">
+                                    <Label x:Name="lblDuelloTur"
+                                           Text="TUR 1 / 3"
+                                           FontSize="12"
+                                           FontAttributes="Bold"
+                                           TextColor="#92400E"
+                                           HorizontalTextAlignment="Center" />
+                                </Border>
+                            </VerticalStackLayout>
+
+                            <!-- 2. Oyuncu Kartı -->
+                            <Border x:Name="brdDuelloO2"
+                                    Grid.Column="2"
+                                    BackgroundColor="#312E81"
+                                    Stroke="#6366F1"
+                                    StrokeThickness="2"
+                                    StrokeShape="RoundRectangle 16"
+                                    Padding="10,8">
+                                <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                                    <Label x:Name="lblDuelloO2Ad"
+                                           Text="🔴 Oyuncu 2"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="#FFFFFF"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label x:Name="lblDuelloO2Puan"
+                                           Text="0 p"
+                                           FontSize="20"
+                                           FontAttributes="Bold"
+                                           TextColor="#FDE047"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label x:Name="lblDuelloO2Durum"
+                                           Text="⏳ BEKLİYOR"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="#C7D2FE"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <Label x:Name="lblDuelloSonTurOzet"
+                               Text="Maç başladı! İlk hamle 1. oyuncuda."
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="#E0E7FF"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- OYUN ANONS VE GERİ BİLDİRİM PANOSU -->
+                <Border x:Name="brdDurum"
+                        BackgroundColor="#E0F2FE"
+                        Stroke="#38BDF8"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 18"
+                        Padding="14,11">
+                    <Border.Shadow>
+                        <Shadow Offset="0,4" Radius="10" Opacity="0.25">
+                            <Shadow.Brush>
+                                <SolidColorBrush Color="#1E1B4B" />
+                            </Shadow.Brush>
+                        </Shadow>
+                    </Border.Shadow>
+                    <Label x:Name="lblDurum"
+                           Text="🎮 Zorluk seç, oyuncu adını yaz ve BAŞLA butonuna bas!"
+                           FontSize="14"
+                           FontAttributes="Bold"
+                           TextColor="#0C4A6E"
+                           HorizontalTextAlignment="Center" />
+                </Border>
+
+                <!-- ÜST BÖLÜM: DİNAMİK GİZEM KUTULARI ALANI (KOLAY: 4 KUTU • ZOR: 6 KUTU) -->
+                <Border BackgroundColor="#FFFFFF"
+                        Stroke="#38BDF8"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 24"
+                        Padding="16">
+                    <Border.Shadow>
+                        <Shadow Offset="0,6" Radius="14" Opacity="0.3">
+                            <Shadow.Brush>
+                                <SolidColorBrush Color="#1E1B4B" />
+                            </Shadow.Brush>
+                        </Shadow>
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="12">
+                        <Border x:Name="brdKutuBaslik"
+                                BackgroundColor="#EEF2FF"
+                                Stroke="#818CF8"
+                                StrokeThickness="1.5"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="10,6">
+                            <Label x:Name="lblKutuBaslik"
+                                   Text="🎁 1. ADIM: GİZLİ BAYRAĞI BUL (100 • 75 • 50 • 25 PUAN)"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#4338CA"
+                                   HorizontalTextAlignment="Center" />
+                        </Border>
+
+                        <!-- Zorluk seviyesine göre C# ile dinamik doldurulur -->
+                        <Grid x:Name="grdKutular" ColumnSpacing="10" RowSpacing="10" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ALT BÖLÜM: TEK KULLANIMLIK BONUS TAHMİN PANELİ (1 HAK • SEÇİLEN KUTUYA KİLİTLENİR) -->
+                <Border BackgroundColor="#FFFBEB"
+                        Stroke="#F59E0B"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 24"
+                        Padding="16">
+                    <Border.Shadow>
+                        <Shadow Offset="0,6" Radius="14" Opacity="0.3">
+                            <Shadow.Brush>
+                                <SolidColorBrush Color="#1E1B4B" />
+                            </Shadow.Brush>
+                        </Shadow>
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="10">
+                        <Border BackgroundColor="#FEF3C7"
+                                Stroke="#F59E0B"
+                                StrokeThickness="1.5"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="10,6">
+                            <Label x:Name="lblTahminBaslik"
+                                   Text="🎯 TEK KULLANIMLIK TAHMİN HAKKI (0/1 • Doğru: +50 p | Yanlış: -50 p)"
+                                   FontSize="12"
+                                   FontAttributes="Bold"
+                                   TextColor="#B45309"
+                                   HorizontalTextAlignment="Center" />
+                        </Border>
+
+                        <!-- Zorluk seviyesine göre 4 veya 6 tahmin butonu dinamik oluşur -->
+                        <Grid x:Name="grdTahminler" ColumnSpacing="8" RowSpacing="8" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- OYUNCU BİLGİSİ VE CANLI KONTROL BUTONLARI -->
+                <Border BackgroundColor="#FFFFFF"
+                        Stroke="#C084FC"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 24"
+                        Padding="16">
+                    <Border.Shadow>
+                        <Shadow Offset="0,6" Radius="14" Opacity="0.3">
+                            <Shadow.Brush>
+                                <SolidColorBrush Color="#1E1B4B" />
+                            </Shadow.Brush>
+                        </Shadow>
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="12">
+                        <!-- KLASİK MOD OYUNCU GİRİŞİ -->
+                        <VerticalStackLayout x:Name="pnlKlasikGiris" Spacing="8">
+                            <Label Text="🕹️ Oynayan Kişi"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#6D28D9" />
+
+                            <Border BackgroundColor="#F5F3FF"
+                                    Stroke="#8B5CF6"
+                                    StrokeThickness="2"
+                                    StrokeShape="RoundRectangle 14"
+                                    Padding="12,2">
+                                <Entry x:Name="txtOyuncuAdi"
+                                       Placeholder="Oyuncu adını yazınız (Örn: Ali)"
+                                       PlaceholderColor="#94A3B8"
+                                       TextColor="#1E1B4B"
+                                       FontAttributes="Bold"
+                                       FontSize="15" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- 2 KİŞİLİK DÜELLO / TURNUVA GİRİŞİ (SABİT 3 TUR) -->
+                        <VerticalStackLayout x:Name="pnlDuelloGiris" IsVisible="False" Spacing="10">
+                            <Label Text="⚔️ 2 Kişilik Düello Oyuncuları"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#BE185D" />
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <Border Grid.Column="0"
+                                        BackgroundColor="#E0F2FE"
+                                        Stroke="#0EA5E9"
+                                        StrokeThickness="2"
+                                        StrokeShape="RoundRectangle 14"
+                                        Padding="10,2">
+                                    <Entry x:Name="txtOyuncu1"
+                                           Placeholder="🔵 1. Oyuncu (Örn: Ali)"
+                                           PlaceholderColor="#64748B"
+                                           TextColor="#0C4A6E"
+                                           FontAttributes="Bold"
+                                           FontSize="14" />
+                                </Border>
+
+                                <Border Grid.Column="1"
+                                        BackgroundColor="#FCE7F3"
+                                        Stroke="#EC4899"
+                                        StrokeThickness="2"
+                                        StrokeShape="RoundRectangle 14"
+                                        Padding="10,2">
+                                    <Entry x:Name="txtOyuncu2"
+                                           Placeholder="🔴 2. Oyuncu (Örn: Ayşe)"
+                                           PlaceholderColor="#64748B"
+                                           TextColor="#831843"
+                                           FontAttributes="Bold"
+                                           FontSize="14" />
+                                </Border>
+                            </Grid>
+
+                            <Border BackgroundColor="#FEF3C7"
+                                    Stroke="#F59E0B"
+                                    StrokeThickness="1.5"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="10,7">
+                                <Label Text="🏆 3 Turluk Turnuva • Sıra Otomatik Değişir • Maç Sonu Kupa Ekranı"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#92400E"
+                                       HorizontalTextAlignment="Center" />
+                            </Border>
+                        </VerticalStackLayout>
+
+                        <!-- ANA KONTROL BUTONLARI -->
+                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                            <Button x:Name="btnBasla" Grid.Column="0" Text="▶ BAŞLA"
+                                    Clicked="BtnBasla_Clicked" HeightRequest="52" CornerRadius="16"
+                                    BackgroundColor="#22C55E" BorderColor="#15803D" BorderWidth="3"
+                                    TextColor="#FFFFFF" FontAttributes="Bold" FontSize="14" />
+
+                            <Button x:Name="btnSifirla" Grid.Column="1" Text="🔄 SIFIRLA"
+                                    Clicked="BtnSifirla_Clicked" HeightRequest="52" CornerRadius="16"
+                                    BackgroundColor="#F43F5E" BorderColor="#BE123C" BorderWidth="3"
+                                    TextColor="#FFFFFF" FontAttributes="Bold" FontSize="14" />
+
+                            <Button x:Name="btnSonuclar" Grid.Column="2" Text="🏆 SONUÇLAR"
+                                    Clicked="BtnSonuclar_Clicked" HeightRequest="52" CornerRadius="16"
+                                    BackgroundColor="#0EA5E9" BorderColor="#0369A1" BorderWidth="3"
+                                    TextColor="#FFFFFF" FontAttributes="Bold" FontSize="14" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- ŞAMPİYONLUK VE LİDERLİK TABLOSU PANELİ (Klasik Mod) -->
+                <Border x:Name="pnlSonuclar"
+                        IsVisible="False"
+                        BackgroundColor="#FFFFFF"
+                        Stroke="#FACC15"
+                        StrokeThickness="3"
+                        StrokeShape="RoundRectangle 24"
+                        Padding="16">
+                    <Border.Shadow>
+                        <Shadow Offset="0,6" Radius="14" Opacity="0.35">
+                            <Shadow.Brush>
+                                <SolidColorBrush Color="#1E1B4B" />
+                            </Shadow.Brush>
+                        </Shadow>
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="12">
+                        <Border Stroke="#FDE047"
+                                StrokeThickness="2"
+                                StrokeShape="RoundRectangle 14"
+                                Padding="10,8">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#7C3AED" Offset="0.0" />
+                                    <GradientStop Color="#EC4899" Offset="1.0" />
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Label Text="🏆 ŞAMPİYONLUK VE LİDERLİK TABLOSU"
+                                   FontSize="15"
+                                   FontAttributes="Bold"
+                                   TextColor="#FFFFFF"
+                                   HorizontalTextAlignment="Center" />
+                        </Border>
+
+                        <!-- Klasik yatay özet satırı -->
+                        <Border BackgroundColor="#FEF9C3"
+                                Stroke="#F59E0B"
+                                StrokeThickness="1.5"
+                                StrokeShape="RoundRectangle 12"
+                                Padding="10">
+                            <Label x:Name="lblKlasikListe"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="#92400E"
+                                   HorizontalTextAlignment="Center" />
+                        </Border>
+
+                        <!-- İstatistik Özeti -->
+                        <Label x:Name="lblIstatistik"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="#6D28D9"
+                               HorizontalTextAlignment="Center" />
+
+                        <!-- Sıralı Detaylı Liste -->
+                        <VerticalStackLayout x:Name="lstLiderlik" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="models:OyunSonucu">
+                                    <Border BackgroundColor="#F5F3FF"
+                                            Stroke="#A855F7"
+                                            StrokeThickness="2"
+                                            StrokeShape="RoundRectangle 16"
+                                            Padding="12,10">
+                                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" VerticalOptions="Center">
+                                            <Label Grid.Column="0"
+                                                   Text="{Binding SiraRozeti}"
+                                                   FontSize="22"
+                                                   VerticalOptions="Center" />
+
+                                            <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                                <Label Text="{Binding OyuncuAdi}"
+                                                       FontSize="15"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#1E1B4B" />
+                                                <Label Text="{Binding DetayBilgi}"
+                                                       FontSize="11"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#6D28D9" />
+                                            </VerticalStackLayout>
+
+                                            <Border Grid.Column="2"
+                                                    BackgroundColor="#10B981"
+                                                    Stroke="#047857"
+                                                    StrokeThickness="2"
+                                                    StrokeShape="RoundRectangle 12"
+                                                    Padding="10,5"
+                                                    VerticalOptions="Center">
+                                                <Label Text="{Binding Puan, StringFormat='{0} p'}"
+                                                       FontSize="15"
+                                                       FontAttributes="Bold"
+                                                       TextColor="#FFFFFF" />
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- ÖZEL TURNUVA KUPA EKRANI (2 Kişilik Düello bittiğinde açılır) -->
+        <Grid x:Name="pnlKupaEkrani"
+              IsVisible="False"
+              BackgroundColor="#CC0F172A"
+              Padding="20">
+            <ScrollView VerticalOptions="Center">
+                <Border x:Name="brdKupaKarti"
+                        MaximumWidthRequest="520"
+                        HorizontalOptions="Center"
+                        Stroke="#FACC15"
+                        StrokeThickness="4"
+                        StrokeShape="RoundRectangle 28"
+                        Padding="22">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#312E81" Offset="0.0" />
+                            <GradientStop Color="#581C87" Offset="0.55" />
+                            <GradientStop Color="#1E1B4B" Offset="1.0" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Border.Shadow>
+                        <Shadow Offset="0,10" Radius="24" Opacity="0.6">
+                            <Shadow.Brush>
+                                <SolidColorBrush Color="#000000" />
+                            </Shadow.Brush>
+                        </Shadow>
+                    </Border.Shadow>
+
+                    <VerticalStackLayout Spacing="14">
+                        <Label x:Name="lblKupaIkon"
+                               Text="🏆"
+                               FontSize="72"
+                               HorizontalTextAlignment="Center" />
+
+                        <Border BackgroundColor="#FEF08A"
+                                Stroke="#F59E0B"
+                                StrokeThickness="2"
+                                StrokeShape="RoundRectangle 14"
+                                Padding="12,6"
+                                HorizontalOptions="Center">
+                            <Label x:Name="lblKupaBaslik"
+                                   Text="🎊 TURNUVA ŞAMPİYONU 🎊"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#92400E"
+                                   HorizontalTextAlignment="Center" />
+                        </Border>
+
+                        <Label x:Name="lblKupaKazanan"
+                               Text="ALİ KAZANDI!"
+                               FontSize="28"
+                               FontAttributes="Bold"
+                               TextColor="#FEF08A"
+                               HorizontalTextAlignment="Center" />
+
+                        <Label x:Name="lblKupaAltBilgi"
+                               Text="3 Turluk Kolay Turnuva Sona Erdi"
+                               FontSize="13"
+                               FontAttributes="Bold"
+                               TextColor="#E9D5FF"
+                               HorizontalTextAlignment="Center" />
+
+                        <!-- FİNAL SKOR KARŞILAŞTIRMASI -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Border x:Name="brdKupaO1"
+                                    Grid.Column="0"
+                                    BackgroundColor="#0EA5E9"
+                                    Stroke="#FEF08A"
+                                    StrokeThickness="3"
+                                    StrokeShape="RoundRectangle 18"
+                                    Padding="12">
+                                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                    <Label x:Name="lblKupaO1Ad"
+                                           Text="Oyuncu 1"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           TextColor="#FFFFFF"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label x:Name="lblKupaO1Puan"
+                                           Text="0 p"
+                                           FontSize="24"
+                                           FontAttributes="Bold"
+                                           TextColor="#FEF08A"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label x:Name="lblKupaO1Detay"
+                                           Text="En İyi Seri: 0"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="#E0F2FE"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+
+                            <Border x:Name="brdKupaO2"
+                                    Grid.Column="1"
+                                    BackgroundColor="#EC4899"
+                                    Stroke="#FBCFE8"
+                                    StrokeThickness="2"
+                                    StrokeShape="RoundRectangle 18"
+                                    Padding="12">
+                                <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                                    <Label x:Name="lblKupaO2Ad"
+                                           Text="Oyuncu 2"
+                                           FontSize="16"
+                                           FontAttributes="Bold"
+                                           TextColor="#FFFFFF"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label x:Name="lblKupaO2Puan"
+                                           Text="0 p"
+                                           FontSize="24"
+                                           FontAttributes="Bold"
+                                           TextColor="#FEF08A"
+                                           HorizontalTextAlignment="Center" />
+                                    <Label x:Name="lblKupaO2Detay"
+                                           Text="En İyi Seri: 0"
+                                           FontSize="11"
+                                           FontAttributes="Bold"
+                                           TextColor="#FCE7F3"
+                                           HorizontalTextAlignment="Center" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </Grid>
+
+                        <!-- TUR BAZLI MAÇ ÖZETİ -->
+                        <Border BackgroundColor="#130D2E"
+                                Stroke="#818CF8"
+                                StrokeThickness="1.5"
+                                StrokeShape="RoundRectangle 16"
+                                Padding="12">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="📋 TUR BAZLI MAÇ SONUÇLARI"
+                                       FontSize="12"
+                                       FontAttributes="Bold"
+                                       TextColor="#C4B5FD"
+                                       HorizontalTextAlignment="Center" />
+
+                                <VerticalStackLayout x:Name="lstDuelloTurlari" Spacing="6">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="models:DuelloTurKaydi">
+                                            <Border BackgroundColor="#1E1B4B"
+                                                    Stroke="#4F46E5"
+                                                    StrokeThickness="1"
+                                                    StrokeShape="RoundRectangle 10"
+                                                    Padding="10,6">
+                                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" VerticalOptions="Center">
+                                                    <Label Grid.Column="0"
+                                                           Text="{Binding TurBaslik}"
+                                                           FontSize="12"
+                                                           FontAttributes="Bold"
+                                                           TextColor="#FEF08A"
+                                                           VerticalOptions="Center" />
+                                                    <Label Grid.Column="1"
+                                                           Text="{Binding SkorOzeti}"
+                                                           FontSize="12"
+                                                           FontAttributes="Bold"
+                                                           TextColor="#FFFFFF"
+                                                           HorizontalTextAlignment="Center"
+                                                           VerticalOptions="Center" />
+                                                    <Label Grid.Column="2"
+                                                           Text="{Binding TurSonucuRozet}"
+                                                           FontSize="11"
+                                                           FontAttributes="Bold"
+                                                           TextColor="#6EE7B7"
+                                                           VerticalOptions="Center" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </VerticalStackLayout>
+                            </VerticalStackLayout>
+                        </Border>
+
+                        <!-- KUPA EKRANI BUTONLARI -->
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <Button x:Name="btnRovans"
+                                    Grid.Column="0"
+                                    Text="⚔️ RÖVANŞ YAP"
+                                    Clicked="BtnRovans_Clicked"
+                                    HeightRequest="50"
+                                    CornerRadius="16"
+                                    BackgroundColor="#22C55E"
+                                    BorderColor="#86EFAC"
+                                    BorderWidth="2.5"
+                                    TextColor="#FFFFFF"
+                                    FontAttributes="Bold"
+                                    FontSize="14" />
+
+                            <Button x:Name="btnKupaKapat"
+                                    Grid.Column="1"
+                                    Text="🏠 EKRANA DÖN"
+                                    Clicked="BtnKupaKapat_Clicked"
+                                    HeightRequest="50"
+                                    CornerRadius="16"
+                                    BackgroundColor="#0EA5E9"
+                                    BorderColor="#7DD3FC"
+                                    BorderWidth="2.5"
+                                    TextColor="#FFFFFF"
+                                    FontAttributes="Bold"
+                                    FontSize="14" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </Border>
+            </ScrollView>
+        </Grid>
+    </Grid>
+</ContentPage>
